@@ -54,7 +54,12 @@ The site needs a Route 53 hosted zone that the domain actually uses, because the
    aws route53 create-hosted-zone --name ericksuarez.dev --caller-reference "ericksuarez-dev-$(date +%s)"
    ```
 
-   Write down the zone id (`/hostedzone/Z...`) and the four name servers in the output.
+   Write down the zone id (`/hostedzone/Z...`) and the four name servers in the output. Then tag the zone so its $0.50/month shows up with the rest of the blog's costs:
+
+   ```sh
+   aws route53 change-tags-for-resource --resource-type hostedzone \
+     --resource-id Z_YOUR_ZONE_ID --add-tags Key=Project,Value=ericksuarez.dev
+   ```
 
 2. **Copy every record that is not the website** from the current DNS (DigitalOcean's Networking → Domains page, or wherever the zone lives today) into the new zone: `MX`, `TXT` (SPF, DKIM, Google/other verifications), any `CNAME` you still use. Skip the `A`/`AAAA`/`CNAME` for `@` and `www`; the stack creates those. If you skip mail records, mail to the domain stops working.
 
@@ -78,8 +83,11 @@ aws cloudformation deploy \
   --stack-name ericksuarez-dev \
   --template-file infra/site.yml \
   --capabilities CAPABILITY_IAM \
-  --parameter-overrides HostedZoneId=Z_YOUR_ZONE_ID
+  --parameter-overrides HostedZoneId=Z_YOUR_ZONE_ID \
+  --tags Project=ericksuarez.dev
 ```
+
+- The template already tags the bucket, certificate, distribution and deploy role with `Project=ericksuarez.dev`; `--tags` also puts it on the stack and on anything else CloudFormation can tag.
 
 - If your account already has the GitHub OIDC provider (`aws iam list-open-id-connect-providers`), add `CreateGitHubOidcProvider=false`.
 - The first deploy waits for the certificate to validate and for CloudFront to roll out; 10 to 30 minutes is normal. If it hangs on the certificate, the name servers from step 2 are not live yet.
@@ -124,3 +132,14 @@ Once `https://www.ericksuarez.dev` is served by CloudFront and the NS change has
 ## Cost
 
 For a small personal blog: the Route 53 hosted zone ($0.50/month), plus S3 and CloudFront usage that usually stays within the free tier or a few cents. ACM public certificates are free.
+
+### See the blog's cost each month
+
+Every billable resource of the blog carries the tag `Project=ericksuarez.dev` (the stack's resources from the template, the hosted zone from step 2). AWS only uses a tag in billing after you activate it, once:
+
+1. After the stack is deployed, open **Billing and Cost Management → Cost allocation tags**. The `Project` key can take up to 24 hours to appear there.
+2. Select `Project` under **User-defined cost allocation tags** and choose **Activate**. Or from the CLI: `aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=Project,Status=Active`.
+3. Optional: choose **Backfill tags** on the same page to apply it to past months too (up to 12 months back). Usage from before a resource had the tag stays untagged.
+4. In **Cost Explorer**, filter by **Tag → Project → ericksuarez.dev** and set the granularity to **Monthly**. Data refreshes about once a day.
+
+This has to be done from the management account if the AWS account is part of an organization. Sources: [Activating user-defined cost allocation tags](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html), [Backfill cost allocation tags](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-allocation-backfill.html).

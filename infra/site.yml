@@ -22,6 +22,10 @@ Parameters:
     Type: String
     Default: master
     Description: Branch whose workflow runs may deploy.
+  ProjectTag:
+    Type: String
+    Default: ericksuarez.dev
+    Description: Value of the Project tag put on every billable resource, to filter the blog's costs in Billing and Cost Explorer.
   CreateGitHubOidcProvider:
     Type: String
     AllowedValues: ["true", "false"]
@@ -49,6 +53,9 @@ Resources:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
 
   SiteBucketPolicy:
     Type: AWS::S3::BucketPolicy
@@ -89,6 +96,9 @@ Resources:
           HostedZoneId: !Ref HostedZoneId
         - DomainName: !Sub "www.${DomainName}"
           HostedZoneId: !Ref HostedZoneId
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
 
   OriginAccessControl:
     Type: AWS::CloudFront::OriginAccessControl
@@ -151,6 +161,9 @@ Resources:
   Distribution:
     Type: AWS::CloudFront::Distribution
     Properties:
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
       DistributionConfig:
         Comment: !Sub "www.${DomainName}"
         Enabled: true
@@ -235,6 +248,9 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       Description: Assumed by GitHub Actions to upload the site and invalidate CloudFront
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
