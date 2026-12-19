@@ -1,6 +1,7 @@
-baseURL: "https://examplesite.com/"
+baseURL: "https://www.ericksuarez.dev/"
 title: Erick Suarez | Sofware Engineer
-paginate: 10
+pagination:
+  pagerSize: 10
 theme: PaperMod
 
 enableRobotsTXT: true
@@ -8,15 +9,13 @@ buildDrafts: false
 buildFuture: false
 buildExpired: false
 
-googleAnalytics: UA-123-45
-
 minify:
     disableXML: true
     minifyOutput: true
 
 languages:
   en:
-    languageName: "English"
+    label: "English"
     weight: 1
     menu:
       main:
@@ -34,23 +33,24 @@ languages:
           weight: 10
 
   es:
-    languageName: "Español"
+    label: "Español"
     languageAltTitle: Español
     weight: 2
     title: Erick Suarez | Ingeniero de Software
-    profileMode:
-      enabled: true
-      title: "Hi there \U0001F44B"
-      # imageUrl: "#"
-      # imageTitle: my image
-      # imageWidth: 120
-      # imageHeight: 120
-      subtitle: "☄️ Fast | ☁️ Fluent | 🌙 Smooth | 📱 Responsive"
-      buttons:
-        - name: Blog
-          url: posts
-        - name: Tags
-          url: tags
+    params:
+      profileMode:
+        enabled: true
+        title: "Hi there \U0001F44B"
+        # imageUrl: "#"
+        # imageTitle: my image
+        # imageWidth: 120
+        # imageHeight: 120
+        subtitle: "☄️ Fast | ☁️ Fluent | 🌙 Smooth | 📱 Responsive"
+        buttons:
+          - name: Blog
+            url: posts
+          - name: Tags
+            url: tags
     menu:
       main:
         - name: Archive
@@ -73,12 +73,13 @@ languages:
           url: "#"
 
   fa:
-    languagedirection: rtl
+    direction: rtl
     weight: 3
     title: PaperMod RTL
-    homeInfoParams:
-      Title: "Hi there \U0001F44B"
-      Content: Welcome to RTL layout
+    params:
+      homeInfoParams:
+        Title: "Hi there \U0001F44B"
+        Content: Welcome to RTL layout
     menu:
       main:
         - name: Tags
